@@ -1,57 +1,98 @@
-# DevOps Delivery Pipeline
+# DevOps Delivery Pipeline (CI/CD)
 
-A trunk-based CI/CD pipeline from commit to production on EKS or ECS, with quality and security gates.
+> From commit to production with quality and security gates: build once, scan everything, promote the same immutable artefact through environments, deploy by GitOps, verify by SLO.
+
+By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
+Reference architecture: adapt names, regions, sizes and thresholds to your
+context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
 ```mermaid
 flowchart LR
-    DEV[Developer] -->|pull request| GIT[Git repository]
-    GIT --> CI[CI: build, unit and contract tests]
-    CI --> SCAN[SAST, dependency and secret scanning]
-    SCAN --> IMG[Build container image + SBOM]
-    IMG --> ECR[Amazon ECR — signed, scanned]
-    ECR --> DEVENV[Deploy to dev]
-    DEVENV --> TEST[Integration, smoke and load tests]
-    TEST --> STAGE[Deploy to staging]
-    STAGE --> APPROVE{Manual approval for production}
-    APPROVE -->|approved| PROD[Blue-green / canary deploy to EKS or ECS]
-    APPROVE -->|rejected| GIT
-    PROD --> VERIFY[Synthetic checks and SLO analysis]
-    VERIFY -->|healthy| DONE[Release complete]
-    VERIFY -->|unhealthy| ROLLBACK[Automatic rollback]
-    IAC[Terraform / CDK infrastructure as code] --> DEVENV
-    IAC --> STAGE
-    IAC --> PROD
+    DEV[Developer] --> PR[Pull request]
+    PR --> CI[CI: lint, unit tests,<br/>SAST, dependency scan]
+    CI --> BUILD[Build image<br/>SBOM + sign]
+    BUILD --> REG[Registry: ECR<br/>immutable digest]
+    REG --> STG[Deploy staging<br/>integration + contract tests]
+    STG --> GATE{Approval / policy gate}
+    GATE --> PROD[Production deploy<br/>canary or blue/green]
+    PROD --> VERIFY[SLO verification<br/>auto-rollback on burn]
+    GIT[GitOps repo] --> STG
+    GIT --> PROD
 ```
+
+## Context — when this fits
+
+The delivery system is a product: its users are engineers, its SLO is lead time with safety. This architecture covers the path every change takes, on EKS or ECS.
 
 ## Components
 
-- **Source control:** trunk-based development, protected branches, required reviews.
-- **CI:** fast tests first, then scanning, image build with SBOM and signing.
-- **CD:** GitOps (Argo CD/Flux) for EKS or CodeDeploy/ECS rolling and blue-green for ECS; environments promoted with the same immutable image.
-- **Infrastructure:** Terraform/CDK modules reviewed like application code.
+| Component | Role |
+|---|---|
+| CI | Fast feedback: lint, unit tests, SAST, secret scanning, dependency/CVE scan |
+| Artefact | One immutable image per commit, SBOM generated, signed (cosign), promoted by digest |
+| CD | GitOps for Kubernetes; CodeDeploy/ECS updates for ECS; IaC via Terraform with plan review |
+| Environments | Ephemeral PR envs where feasible; staging mirrors prod topology at smaller scale |
+| Verification | Smoke tests, synthetic checks, SLO burn analysis with automatic rollback |
 
-## Traffic and deployment flow
+## How it works
 
-Every merge builds one immutable artefact that flows dev → staging → production. Production uses blue-green or canary with automated analysis and rollback; feature flags decouple release from deployment.
+1. PR: automated checks + review; merge to main triggers build.
+2. Build once: image + SBOM + signature stored; never rebuild per environment.
+3. Promote: same digest to staging, run integration/contract/performance checks (load and stress testing against agreed budgets).
+4. Release: progressive delivery (canary/blue-green), feature flags decouple deploy from release.
+5. Verify: dashboards and burn-rate alerts decide success; rollback is automated and rehearsed.
 
-## High availability and disaster recovery
+## Key design decisions
 
-Pipelines are code and reproducible; artefacts are retained for rollback. Deployment tooling must not be a single point of failure for running production.
+- **Trunk-based development:** Short-lived branches + flags beat long-lived release branches for lead time.
+- **Policy as code:** OPA/Kyverno admission: signed images, resource limits, no privileged pods — enforced, not documented-and-hoped.
+- **Pipeline speed budget:** CI under ~10 minutes or engineers route around it; parallelise and cache.
 
-## Observability
+## Reliability
 
-DORA metrics (deployment frequency, lead time, change failure rate, recovery time), pipeline duration dashboards and release annotations on service graphs.
+Pipeline itself is tier-1: runners autoscaled, artefacts replicated, break-glass manual deploy path documented and drilled. Flaky tests are quarantined and fixed, never silently retried forever.
 
 ## Security
 
-OIDC-based cloud credentials (no long-lived keys), least-privilege deploy roles per environment, signed images verified at admission/deploy time.
+OIDC federation from CI to AWS (no long-lived keys), least-privilege deploy roles per environment, secrets never in images/logs, provenance attestations (SLSA-style).
 
-## Scaling
+## Cost considerations
 
-Parallel test shards, cached builds and ephemeral preview environments; load, stress and capacity tests run on schedule and before peak events.
+Ephemeral environments auto-expire; spot runners for CI; cache layers/dependencies; delete stale images by lifecycle policy.
 
-## Trade-offs
+## Failure modes
 
-More gates slow individual releases but raise confidence; keep the pipeline fast (target under 15 minutes to staging) so teams do not bypass it.
+| Failure | Response |
+|---|---|
+| Bad artefact promoted | Digest pinning + rollback to previous digest; staging gates catch most. |
+| Registry/CI outage | Deploys pause, production keeps running; cached artefacts allow emergency rollback. |
+
+## Observability checklist
+
+- [ ] Golden signals per service: latency, traffic, errors, saturation
+- [ ] SLOs defined at the user boundary with burn-rate alerts
+- [ ] Structured logs shipped centrally with retention set
+- [ ] Distributed traces across service boundaries (OpenTelemetry)
+- [ ] Dashboards linked from alerts; every alert links a runbook
+- [ ] Synthetic checks on critical user journeys
+
+## Delivery & operations checklist
+
+- [ ] Infrastructure as code; peer-reviewed plans; no console changes
+- [ ] Immutable artefacts promoted by digest; automated rollback rehearsed
+- [ ] Backups taken **and restores tested** on a schedule
+- [ ] Capacity headroom for AZ loss / traffic spike, explicitly sized
+- [ ] Game-day / failover drill at least quarterly
+- [ ] Cost tagged by team/environment/project and reviewed weekly
+
+## When not to use this
+
+There is no 'when not' for delivery discipline — scale the machinery to team size. A two-person team needs the same principles with far fewer tools.
+
+## Related architectures
+
+See the [index](../README.md) for the full set: EKS and ECS deployment,
+multi-region variants, Kafka hybrid streaming, blue/green delivery,
+the CI/CD pipeline, and incident response.

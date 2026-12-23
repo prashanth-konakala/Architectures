@@ -1,68 +1,102 @@
-# Deployment Architecture — AWS EKS
+# Deployment Architecture on AWS EKS
 
-A single-region, multi-Availability-Zone deployment on Amazon EKS for containerised microservices.
+> A production-shaped Kubernetes platform on Amazon EKS: managed control plane, Karpenter/managed node groups across three AZs, ALB ingress, IRSA for pod-level AWS access, and GitOps delivery.
+
+By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
+Reference architecture: adapt names, regions, sizes and thresholds to your
+context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
 ```mermaid
-flowchart LR
-    User[Users / Clients] -->|HTTPS| R53[Route 53 DNS]
-    R53 --> CF[CloudFront + WAF]
-    CF -->|TLS| ALB[Application Load Balancer]
-    subgraph VPC[AWS VPC — 3 Availability Zones]
-        subgraph Public[Public subnets]
-            ALB
-            NAT[NAT Gateways]
-        end
-        subgraph Private[Private subnets]
-            subgraph EKS[Amazon EKS cluster]
-                ING[Ingress controller] --> API[API services]
-                API --> SVC[Domain microservices]
-                SVC --> WRK[Async workers]
-            end
-            RDS[(RDS / Aurora Multi-AZ)]
-            CACHE[(ElastiCache Redis)]
-            MQ[SQS / EventBridge]
-        end
+flowchart TB
+    U[Users] --> R53[Route 53] --> WAF[AWS WAF] --> ALB[Application Load Balancer]
+    ALB --> ING[Ingress / Gateway API]
+    subgraph EKS[Amazon EKS - 3 AZs]
+        ING --> SVC[Services] --> PODS[App pods<br/>HPA + PodDisruptionBudgets]
+        PODS --> KAR[Karpenter / managed node groups]
     end
-    ALB --> ING
-    SVC --> RDS
-    SVC --> CACHE
-    WRK --> MQ
-    SVC -->|outbound via| NAT
-    ECR[Amazon ECR] -->|image pull| EKS
-    CICD[CI/CD pipeline] -->|deploy manifests / Helm| EKS
-    EKS --> OBS[CloudWatch, Prometheus, Grafana, tracing]
-    SEC[Secrets Manager + IRSA] --> EKS
+    PODS -->|IRSA| AWS[AWS APIs: S3, SQS, DynamoDB]
+    PODS --> RDS[(RDS / Aurora<br/>Multi-AZ)]
+    PODS --> REDIS[(ElastiCache Redis)]
+    GIT[Git repo] --> ARGO[Argo CD / Flux] --> EKS
+    CI[CI: build, test, scan] --> ECR[Amazon ECR] --> ARGO
+    EKS --> OBS[Prometheus, Grafana, Loki, OTel]
 ```
+
+## Context — when this fits
+
+Teams standardising on Kubernetes who want AWS-managed control plane, portable workloads, and fine-grained scaling. EKS removes control-plane operations; you still own nodes, networking, add-ons and workload reliability.
 
 ## Components
 
-- **Edge:** Route 53, CloudFront and WAF filter and cache traffic before the ALB.
-- **Compute:** EKS managed node groups or Fargate profiles across three AZs; namespaces isolate teams/environments.
-- **Data:** Aurora/RDS Multi-AZ, ElastiCache, SQS/EventBridge for asynchronous work.
-- **Platform:** ECR for images, IRSA for pod-level IAM, Secrets Manager for secrets, cert-manager/ACM for TLS.
+| Component | Role |
+|---|---|
+| EKS control plane | Managed Kubernetes API across AZs |
+| Node capacity | Karpenter for elastic, right-sized nodes; managed node groups for stable baseline |
+| Ingress | AWS Load Balancer Controller (ALB) or Gateway API; TLS via ACM |
+| Identity | IRSA (IAM Roles for Service Accounts) — no node-wide credentials |
+| Storage | EBS CSI (gp3) for block, EFS where shared POSIX is truly needed |
+| Delivery | GitOps (Argo CD/Flux); CI builds/scans images into ECR |
+| Observability | Prometheus/Grafana/Loki/OpenTelemetry; CloudWatch for control-plane logs |
 
-## Traffic and deployment flow
+## How it works
 
-Requests flow DNS → CloudFront/WAF → ALB → Ingress → service pods. Deployments are GitOps or pipeline-driven: build and scan an image, push to ECR, then apply Helm/Kustomize manifests with rolling updates, readiness probes and PodDisruptionBudgets.
+1. Request: Route 53 -> WAF -> ALB -> Ingress -> Service -> healthy pods only (readiness gates traffic).
+2. Deploy: merge -> CI builds, tests, scans, pushes immutable image tag/digest to ECR -> GitOps syncs manifests -> rolling update honours PodDisruptionBudgets.
+3. Scale: HPA scales pods on CPU/custom metrics; Karpenter provisions nodes when pods are pending, consolidates when idle.
+4. Data: pods reach RDS/ElastiCache in private subnets; AWS API calls use short-lived IRSA credentials.
 
-## High availability and disaster recovery
+## Key design decisions
 
-Spread nodes and pods across AZs with topology-spread constraints and anti-affinity. Use Multi-AZ data services, automated backups and infrastructure as code so the cluster can be rebuilt in another region; test restores regularly.
+- **Karpenter vs cluster-autoscaler:** Karpenter provisions right-sized nodes directly and consolidates; keep a small managed node group for system pods.
+- **ALB vs NLB ingress:** ALB for HTTP routing/WAF; NLB only for raw TCP or extreme throughput.
+- **Namespace per team/env:** Blast-radius and quota boundary; NetworkPolicies default-deny between namespaces.
 
-## Observability
+## Reliability
 
-Centralised logs, golden-signal dashboards (latency, traffic, errors, saturation), distributed tracing, and alerts tied to SLO burn rate rather than raw CPU.
+Spread pods with topology spread constraints across AZs; PDBs prevent voluntary disruptions taking a service down; readiness/liveness probes are distinct (readiness gates traffic, liveness restarts deadlocks). Back up etcd-managed state via Git (desired state) and Velero-style backups for PVs. Test AZ failure by draining nodes in staging.
 
 ## Security
 
-Private subnets for workloads, least-privilege IRSA, network policies, image scanning, signed images, WAF rules and encryption in transit and at rest.
+Private subnets for nodes/data, public only for ALB/NAT; IRSA least-privilege per service; image scanning + admission policy (signed images, no privileged pods); secrets via External Secrets / Secrets Manager; EKS API endpoint private or IP-restricted.
 
-## Scaling
+## Cost considerations
 
-Horizontal Pod Autoscaler on CPU/custom metrics, Cluster Autoscaler or Karpenter for nodes, and load/stress/capacity testing to validate limits before peak events.
+Karpenter consolidation + Spot for fault-tolerant workloads; right-size requests from VPA recommendations; gp3 volumes; delete idle load balancers; tag everything for FinOps attribution.
 
-## Trade-offs
+## Failure modes
 
-EKS gives Kubernetes portability and a rich ecosystem, at the cost of more platform complexity than a fully managed container service. It suits teams that need Kubernetes features and are ready to operate them.
+| Failure | Response |
+|---|---|
+| AZ impairment | Pods reschedule to surviving AZs if capacity headroom exists; pre-provision buffer or accept slower scale-up. |
+| Bad deploy | GitOps rollback to previous digest; automated rollback on SLO burn. |
+| Node pressure | Priority classes evict low-priority batch first; alerts on saturation before eviction storms. |
+
+## Observability checklist
+
+- [ ] Golden signals per service: latency, traffic, errors, saturation
+- [ ] SLOs defined at the user boundary with burn-rate alerts
+- [ ] Structured logs shipped centrally with retention set
+- [ ] Distributed traces across service boundaries (OpenTelemetry)
+- [ ] Dashboards linked from alerts; every alert links a runbook
+- [ ] Synthetic checks on critical user journeys
+
+## Delivery & operations checklist
+
+- [ ] Infrastructure as code; peer-reviewed plans; no console changes
+- [ ] Immutable artefacts promoted by digest; automated rollback rehearsed
+- [ ] Backups taken **and restores tested** on a schedule
+- [ ] Capacity headroom for AZ loss / traffic spike, explicitly sized
+- [ ] Game-day / failover drill at least quarterly
+- [ ] Cost tagged by team/environment/project and reviewed weekly
+
+## When not to use this
+
+If the team has no Kubernetes skills and workloads are simple containers, ECS (next architecture) is less machinery. Kubernetes earns its keep with portability, ecosystem operators, or complex scheduling.
+
+## Related architectures
+
+See the [index](../README.md) for the full set: EKS and ECS deployment,
+multi-region variants, Kafka hybrid streaming, blue/green delivery,
+the CI/CD pipeline, and incident response.

@@ -1,61 +1,99 @@
-# AWS Multi-Region Architecture — ECS
+# AWS Multi-Region Architecture with ECS
 
-Active-active or active-passive ECS/Fargate across two AWS regions for regional resilience.
+> Multi-region ECS/Fargate: identical services in two regions, global routing, replicated data tier, and infrastructure defined once in Terraform and applied per region.
+
+By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
+Reference architecture: adapt names, regions, sizes and thresholds to your
+context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
 ```mermaid
-flowchart LR
-    User[Users / Clients] --> R53[Route 53 latency / failover routing + health checks]
-    R53 --> GA[AWS Global Accelerator]
-    GA --> ALB1[ALB Region A]
-    GA --> ALB2[ALB Region B]
-    subgraph RA[Region A — primary]
-        ALB1 --> ECS1[ECS services A — Fargate]
-        ECS1 --> DB1[(Aurora Global Database — writer)]
-        ECS1 --> CACHE1[(ElastiCache A)]
-        ECR1[ECR A] --> ECS1
+flowchart TB
+    U[Users] --> GA[Global Accelerator / Route 53]
+    subgraph R1[Region A]
+        GA --> ALB1[ALB] --> ECS1[ECS Fargate services]
+        ECS1 --> DB1[(Aurora Global primary)]
     end
-    subgraph RB[Region B — secondary]
-        ALB2 --> ECS2[ECS services B — Fargate]
-        ECS2 --> DB2[(Aurora Global Database — reader)]
-        ECS2 --> CACHE2[(ElastiCache B)]
-        ECR2[ECR B replicated] --> ECS2
+    subgraph R2[Region B]
+        GA --> ALB2[ALB] --> ECS2[ECS Fargate services]
+        ECS2 --> DB2[(Aurora Global secondary)]
     end
-    DB1 -->|async replication| DB2
-    S3[S3 Cross-Region Replication] --> RA
-    S3 --> RB
-    CICD[CI/CD pipeline] -->|deploy region by region| ECS1
-    CICD -->|deploy region by region| ECS2
-    ECS1 --> OBS[Central observability]
-    ECS2 --> OBS
+    DB1 <--> DB2
+    TF[Terraform modules] --> R1
+    TF --> R2
+    CI[CI] --> ECR1[ECR A] --> ECS1
+    CI --> ECR2[ECR replication to B] --> ECS2
 ```
+
+## Context — when this fits
+
+Same availability goals as multi-region EKS, with ECS operational simplicity. Fargate removes node capacity planning in the standby region — tasks start where needed.
 
 ## Components
 
-- Identical ECS clusters, services, task definitions and VPCs per region from shared infrastructure-as-code modules.
-- Route 53 health checks / Global Accelerator for steering; Aurora Global Database or DynamoDB Global Tables; S3 and ECR replication.
+| Component | Role |
+|---|---|
+| IaC | One Terraform module, two regional instantiations; state per region |
+| Images | ECR cross-region replication; deploy same digest to both |
+| Traffic | Global Accelerator for fast failover without DNS TTL waits |
+| Data | Aurora Global / DynamoDB global tables; S3 CRR |
+| Config/secrets | Per-region Secrets Manager with replication; no hard-coded region endpoints |
 
-## Traffic and deployment flow
+## How it works
 
-Users reach the nearest healthy region. Deployments roll through one region, pass health and synthetic checks, then proceed to the next, with circuit-breaker rollback per service.
+1. Deploy: CI pushes image once, replicates, then updates region B first (canary region), verifies, then region A — or the reverse by policy.
+2. Failover: accelerator health checks shift endpoints; ECS services in surviving region scale to full desired count.
+3. Data: writes follow the primary-region policy; promotion runbook is automated and drilled.
 
-## High availability and disaster recovery
+## Key design decisions
 
-State RTO/RPO. Active-passive keeps secondary tasks at a warm minimum and scales up on failover; active-active needs write-conflict handling. Practise regional evacuation.
+- **Warm vs pilot-light standby:** Warm (running, scaled-down) for minutes-level RTO; pilot-light (data replicated, app off) for cost, accepting slower recovery.
+- **Deploy order:** Secondary-first deploys prove the release before primary traffic sees it.
 
-## Observability
+## Reliability
 
-Global and per-region dashboards, replication-lag alerts, external synthetic checks and SLO burn-rate alerts.
+Health checks must reflect real user paths (deep health endpoint, but not so deep that a dependency blip fails both regions). Test failover quarterly; measure actual RTO/RPO against targets.
 
 ## Security
 
-Same task IAM roles, security groups, WAF and secrets handling in both regions; per-region encryption keys.
+Identical security groups/IAM from modules; SCPs restrict regions; centralised CloudTrail/GuardDuty aggregation.
 
-## Scaling
+## Cost considerations
 
-Service auto scaling per region; keep enough headroom (or rapid scale-up) in the secondary region for full traffic, proven by load and capacity testing.
+Fargate standby tasks at minimum count + data replication; Global Accelerator and cross-region transfer priced in; scale standby only on failover signals.
 
-## Trade-offs
+## Failure modes
 
-Simpler operations than multi-region Kubernetes, but still double the platform/data cost and data-consistency work. Choose it for AWS-native workloads needing regional resilience.
+| Failure | Response |
+|---|---|
+| Regional impairment | Accelerator shifts traffic; watch task startup and DB promotion time. |
+| Bad global deploy | Region-by-region rollout contains blast radius; halt pipeline on SLO burn. |
+
+## Observability checklist
+
+- [ ] Golden signals per service: latency, traffic, errors, saturation
+- [ ] SLOs defined at the user boundary with burn-rate alerts
+- [ ] Structured logs shipped centrally with retention set
+- [ ] Distributed traces across service boundaries (OpenTelemetry)
+- [ ] Dashboards linked from alerts; every alert links a runbook
+- [ ] Synthetic checks on critical user journeys
+
+## Delivery & operations checklist
+
+- [ ] Infrastructure as code; peer-reviewed plans; no console changes
+- [ ] Immutable artefacts promoted by digest; automated rollback rehearsed
+- [ ] Backups taken **and restores tested** on a schedule
+- [ ] Capacity headroom for AZ loss / traffic spike, explicitly sized
+- [ ] Game-day / failover drill at least quarterly
+- [ ] Cost tagged by team/environment/project and reviewed weekly
+
+## When not to use this
+
+As with EKS multi-region: only when SLOs, regulation or latency demand it. Complexity is a reliability risk of its own.
+
+## Related architectures
+
+See the [index](../README.md) for the full set: EKS and ECS deployment,
+multi-region variants, Kafka hybrid streaming, blue/green delivery,
+the CI/CD pipeline, and incident response.

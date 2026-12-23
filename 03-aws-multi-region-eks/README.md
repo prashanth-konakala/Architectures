@@ -1,62 +1,103 @@
-# AWS Multi-Region Architecture — EKS
+# AWS Multi-Region Architecture with EKS
 
-Active-active or active-passive EKS across two AWS regions for regional resilience and lower latency.
+> Active-active (or active-passive) EKS across two AWS regions: global traffic steering, replicated data, per-region GitOps, and a tested failover that does not depend on heroics.
+
+By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
+Reference architecture: adapt names, regions, sizes and thresholds to your
+context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
 ```mermaid
-flowchart LR
-    User[Users / Clients] --> R53[Route 53 latency / failover routing + health checks]
-    R53 -->|primary| GA[AWS Global Accelerator]
-    GA --> ALB1[ALB Region A]
-    GA --> ALB2[ALB Region B]
-    subgraph RA[Region A — primary]
-        ALB1 --> EKS1[EKS cluster A]
-        EKS1 --> DB1[(Aurora Global Database — writer)]
-        EKS1 --> CACHE1[(ElastiCache A)]
-        ECR1[ECR A] --> EKS1
+flowchart TB
+    U[Users] --> GA[Route 53 latency / health routing<br/>or AWS Global Accelerator]
+    subgraph R1[Region A - primary]
+        GA --> ALB1[ALB] --> EKS1[EKS cluster A]
+        EKS1 --> DB1[(Aurora Global DB<br/>primary)]
+        EKS1 --> S3A[(S3 bucket A)]
     end
-    subgraph RB[Region B — secondary]
-        ALB2 --> EKS2[EKS cluster B]
-        EKS2 --> DB2[(Aurora Global Database — reader)]
-        EKS2 --> CACHE2[(ElastiCache B)]
-        ECR2[ECR B replicated] --> EKS2
+    subgraph R2[Region B - secondary]
+        GA --> ALB2[ALB] --> EKS2[EKS cluster B]
+        EKS2 --> DB2[(Aurora Global DB<br/>secondary, promotable)]
+        EKS2 --> S3B[(S3 bucket B)]
     end
-    DB1 -->|async replication| DB2
-    S3[S3 Cross-Region Replication] --> RA
-    S3 --> RB
-    GIT[GitOps repo] -->|same manifests| EKS1
-    GIT -->|same manifests| EKS2
-    EKS1 --> OBS[Central observability]
-    EKS2 --> OBS
+    DB1 <-->|replication| DB2
+    S3A <-->|cross-region replication| S3B
+    GIT[Git] --> ARGO1[GitOps A] --> EKS1
+    GIT --> ARGO2[GitOps B] --> EKS2
 ```
+
+## Context — when this fits
+
+Workloads with strict availability/latency or data-residency needs that justify multi-region cost and complexity. The hard part is data consistency and failover discipline, not running two clusters.
 
 ## Components
 
-- Identical EKS clusters, VPCs and add-ons per region, built from the same infrastructure-as-code modules.
-- Route 53 health checks and Global Accelerator for traffic steering.
-- Aurora Global Database, DynamoDB Global Tables or similar for data replication; S3 Cross-Region Replication for objects; ECR replication for images.
+| Component | Role |
+|---|---|
+| Traffic steering | Route 53 health/latency routing or Global Accelerator anycast IPs |
+| Clusters | Independent EKS per region; identical manifests via GitOps, region values as overlays |
+| Database | Aurora Global Database / DynamoDB global tables; explicit write-region policy |
+| Object storage | S3 Cross-Region Replication with versioning |
+| Queues/events | Regional queues with replay/idempotency; avoid cross-region synchronous calls |
+| Secrets/config | Replicated via Secrets Manager multi-region or GitOps-sealed secrets |
 
-## Traffic and deployment flow
+## How it works
 
-Users are routed to the nearest healthy region. Deploy to the secondary region first, verify, then promote to primary — or deploy region-by-region with automated checks between stages. Configuration differences are limited to region-specific values.
+1. Normal: users land in the nearest healthy region; writes go to the designated primary data region (active-passive writes) or are conflict-resolved (active-active, only if the data model allows).
+2. Failover: health checks fail -> DNS/accelerator shifts traffic -> secondary DB promoted if needed -> GitOps already keeps app version in sync.
+3. Failback: planned, rehearsed, with replication caught up and writes reconciled — never automatic and untested.
 
-## High availability and disaster recovery
+## Key design decisions
 
-Define RTO/RPO explicitly. Active-passive is cheaper with a tested failover runbook; active-active removes failover time but needs conflict handling for writes. Run game days that evacuate a region.
+- **Active-active vs active-passive:** Active-passive is the sane default; active-active only with conflict-tolerant data (DynamoDB global tables, CRDTs) and idempotent APIs.
+- **RPO/RTO first:** Choose numbers with the business; they dictate replication mode and cost.
+- **Independent clusters:** No cross-region control-plane dependency; each region must run alone.
 
-## Observability
+## Reliability
 
-Per-region dashboards plus a global view; synthetic checks from outside AWS; alerts on replication lag and health-check status.
+Game-days: regularly shift a slice of traffic and run failover drills; synthetic checks per region; capacity in secondary sized for full load (or an explicit, agreed degraded mode).
 
 ## Security
 
-Consistent IAM/IRSA, network policies and WAF rules in both regions; secrets replicated securely; encryption keys per region.
+Consistent IAM/IRSA via IaC in both regions; data-residency rules enforced by SCPs; encryption keys per region (KMS multi-region keys where appropriate); audit logs centralised.
 
-## Scaling
+## Cost considerations
 
-Each region scales independently (HPA + Karpenter/Cluster Autoscaler). Keep headroom in the secondary region to absorb full traffic, validated by load and capacity testing.
+Roughly 2x baseline plus cross-region data transfer; keep secondary warm-but-small only if RTO allows scale-up time; replicate only data that needs it.
 
-## Trade-offs
+## Failure modes
 
-Multi-region roughly doubles platform and data costs and adds data-consistency complexity. It is justified when regional failure or latency requirements demand it.
+| Failure | Response |
+|---|---|
+| Region outage | Traffic shifts; DB promotion is the long pole — automate and drill it. |
+| Replication lag | Read-your-writes breaks; route writes/reads accordingly or use session consistency. |
+| Split-brain writes | Prevent by single-writer policy and fencing during promotion. |
+
+## Observability checklist
+
+- [ ] Golden signals per service: latency, traffic, errors, saturation
+- [ ] SLOs defined at the user boundary with burn-rate alerts
+- [ ] Structured logs shipped centrally with retention set
+- [ ] Distributed traces across service boundaries (OpenTelemetry)
+- [ ] Dashboards linked from alerts; every alert links a runbook
+- [ ] Synthetic checks on critical user journeys
+
+## Delivery & operations checklist
+
+- [ ] Infrastructure as code; peer-reviewed plans; no console changes
+- [ ] Immutable artefacts promoted by digest; automated rollback rehearsed
+- [ ] Backups taken **and restores tested** on a schedule
+- [ ] Capacity headroom for AZ loss / traffic spike, explicitly sized
+- [ ] Game-day / failover drill at least quarterly
+- [ ] Cost tagged by team/environment/project and reviewed weekly
+
+## When not to use this
+
+If multi-AZ already meets the SLO, multi-region adds cost and failure modes. Most systems should master backups, AZ resilience and fast restore first.
+
+## Related architectures
+
+See the [index](../README.md) for the full set: EKS and ECS deployment,
+multi-region variants, Kafka hybrid streaming, blue/green delivery,
+the CI/CD pipeline, and incident response.

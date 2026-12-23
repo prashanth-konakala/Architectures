@@ -1,53 +1,94 @@
-# Blue-Green Deployments — ECS
+# Blue/Green Deployments on ECS
 
-Zero-downtime releases on ECS using AWS CodeDeploy blue/green with two ALB target groups.
+> Blue/green on ECS with CodeDeploy: two target groups, test listener for validation, weighted traffic shifting, CloudWatch-alarm-driven automatic rollback.
+
+By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
+Reference architecture: adapt names, regions, sizes and thresholds to your
+context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
 ```mermaid
-flowchart LR
-    User[Users] --> ALB[Application Load Balancer]
-    ALB -->|production listener| TG_BLUE[Blue target group — v1 tasks]
-    ALB -.->|test listener| TG_GREEN[Green target group — v2 tasks]
-    subgraph ECS[Amazon ECS — Fargate]
-        TG_BLUE --> BLUE[ECS tasks v1]
-        TG_GREEN --> GREEN[ECS tasks v2]
-    end
-    CICD[CI/CD pipeline] -->|new task definition| CD[AWS CodeDeploy]
-    CD -->|create green task set| GREEN
-    CD -->|shift listener traffic| ALB
-    TEST[Smoke tests on test listener] --> TG_GREEN
-    GREEN --> DB[(Shared database — backward-compatible schema)]
-    BLUE --> DB
-    GREEN --> OBS[CloudWatch metrics and alarms]
-    OBS -->|alarm triggers rollback| CD
+flowchart TB
+    U[Users] --> ALB[ALB production listener :443]
+    TEST[Validation traffic] --> TL[ALB test listener :8443]
+    ALB -->|weighted| TG1[Target group blue<br/>task set v1]
+    ALB -.->|shift weights| TG2[Target group green<br/>task set v2]
+    TL --> TG2
+    CD[CodeDeploy] --> TG1
+    CD --> TG2
+    CW[CloudWatch alarms:<br/>5xx, latency] --> CD
+    CD -->|alarm| RB[Rollback to blue]
 ```
+
+## Context — when this fits
+
+ECS services needing controlled cutover with pre-production validation on the real infrastructure — test listener hits green tasks before any user traffic moves.
 
 ## Components
 
-- One ECS service, two target groups (blue/green), a production listener and a test listener.
-- CodeDeploy orchestrates the green task set, traffic shifting (all-at-once, linear or canary) and rollback on CloudWatch alarms.
+| Component | Role |
+|---|---|
+| Deployment controller | ECS service with CODE_DEPLOY controller, or ECS native blue/green where available |
+| Target groups | Blue and green target groups on one ALB; prod + test listeners |
+| Hooks | Lambda lifecycle hooks: BeforeInstall, AfterAllowTestTraffic, BeforeAllowTraffic, AfterAllowTraffic |
+| Alarms | CloudWatch alarms wired to CodeDeploy auto-rollback |
 
-## Traffic and deployment flow
+## How it works
 
-1. CodeDeploy starts green tasks and registers them in the green target group. 2. Smoke tests run against the test listener. 3. Production traffic shifts to green. 4. Blue tasks are kept for a bake period, then terminated.
+1. New task set (green) starts, registers to green target group.
+2. Validation traffic via test listener + hook Lambdas run smoke/integration checks.
+3. Traffic shifts (all-at-once, linear, or canary steps) while alarms watch.
+4. After bake/termination wait, blue task set is terminated; rollback before that is a weight flip.
 
-## High availability and disaster recovery
+## Key design decisions
 
-Rollback shifts the listener back to blue while it still exists. Schema changes use expand-and-contract so v1 and v2 share the database safely.
+- **Shift strategy:** Canary (e.g. 10% for 10 min) for risky changes; all-at-once only for trivial ones.
+- **Termination wait:** Long enough to catch slow-burn errors, short enough to bound double-running cost.
 
-## Observability
+## Reliability
 
-Alarms on 5xx rate, latency and unhealthy hosts gate the shift and trigger automatic rollback.
+Deployment circuit breaker concepts still apply to task health; alarms on ALB 5xx and target response time; database expand-contract discipline as with EKS blue/green.
 
 ## Security
 
-Task IAM roles and security groups are identical for both colours; images are scanned and signed before deployment.
+Test listener restricted by security group / internal only; hook Lambdas least-privilege; secrets identical across colours unless rotating deliberately.
 
-## Scaling
+## Cost considerations
 
-Green runs at full desired count before cutover; auto scaling mirrors blue. Load and capacity testing validate the new version.
+Double tasks during deployment + bake; Fargate makes this purely time-based — keep bake windows purposeful.
 
-## Trade-offs
+## Failure modes
 
-Temporarily double task cost and CodeDeploy configuration overhead, in exchange for controlled shifts and fast, safe rollback without Kubernetes tooling.
+| Failure | Response |
+|---|---|
+| Green unhealthy | Never receives prod traffic; deployment fails safe. |
+| Alarm during shift | CodeDeploy rolls traffic back to blue automatically. |
+
+## Observability checklist
+
+- [ ] Golden signals per service: latency, traffic, errors, saturation
+- [ ] SLOs defined at the user boundary with burn-rate alerts
+- [ ] Structured logs shipped centrally with retention set
+- [ ] Distributed traces across service boundaries (OpenTelemetry)
+- [ ] Dashboards linked from alerts; every alert links a runbook
+- [ ] Synthetic checks on critical user journeys
+
+## Delivery & operations checklist
+
+- [ ] Infrastructure as code; peer-reviewed plans; no console changes
+- [ ] Immutable artefacts promoted by digest; automated rollback rehearsed
+- [ ] Backups taken **and restores tested** on a schedule
+- [ ] Capacity headroom for AZ loss / traffic spike, explicitly sized
+- [ ] Game-day / failover drill at least quarterly
+- [ ] Cost tagged by team/environment/project and reviewed weekly
+
+## When not to use this
+
+Internal low-traffic services: ECS rolling update with circuit breaker is simpler and sufficient.
+
+## Related architectures
+
+See the [index](../README.md) for the full set: EKS and ECS deployment,
+multi-region variants, Kafka hybrid streaming, blue/green delivery,
+the CI/CD pipeline, and incident response.

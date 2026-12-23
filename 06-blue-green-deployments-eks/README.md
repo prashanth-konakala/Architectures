@@ -1,57 +1,92 @@
-# Blue-Green Deployments — EKS
+# Blue/Green Deployments on EKS
 
-Zero-downtime releases on EKS by running two versions side by side and switching traffic once the new version is proven.
+> Zero-downtime releases on Kubernetes: two full versions side by side, traffic shifted by weight, automated analysis, and instant rollback by flipping traffic back.
+
+By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
+Reference architecture: adapt names, regions, sizes and thresholds to your
+context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
 ```mermaid
-flowchart LR
-    User[Users] --> ALB[ALB / Ingress with weighted routing]
-    subgraph EKS[Amazon EKS cluster]
-        subgraph BLUE[Blue — current version v1]
-            B1[Pods v1]
-        end
-        subgraph GREEN[Green — new version v2]
-            G1[Pods v2]
-        end
-        SVC[Service / Ingress selector] -->|100% before cutover| B1
-        SVC -.->|shift after checks| G1
-    end
-    ALB --> SVC
-    CICD[CI/CD + Argo Rollouts] -->|deploy green| G1
-    CICD -->|smoke tests, analysis| G1
-    G1 --> DB[(Shared database — backward-compatible schema)]
-    B1 --> DB
-    G1 --> OBS[Metrics, logs, traces]
-    OBS -->|error / latency analysis| CICD
-    CICD -->|promote or roll back selector| SVC
+flowchart TB
+    U[Users] --> ALB[ALB / Ingress weights]
+    ALB -->|100% stable| BLUE[Blue: v1 pods]
+    ALB -.->|0% then 10/50/100%| GREEN[Green: v2 pods]
+    GIT[Git] --> ARGO[Argo Rollouts / Flagger]
+    ARGO --> BLUE
+    ARGO --> GREEN
+    PROM[Prometheus SLO metrics] --> ARGO
+    ARGO -->|error burn or latency breach| RB[Automatic rollback:<br/>traffic back to blue]
 ```
+
+## Context — when this fits
+
+High-risk releases where rollback must be seconds, not a redeploy. Blue/green trades double capacity during release for safety and clean cutover.
 
 ## Components
 
-- Two deployments (blue and green) behind one Service/Ingress; tools such as Argo Rollouts automate promotion and analysis.
-- Weighted ALB target groups or Ingress weights for gradual shifting if a canary-style ramp is wanted.
+| Component | Role |
+|---|---|
+| Controller | Argo Rollouts or Flagger managing ReplicaSets and traffic weights |
+| Traffic shifting | ALB target-group weights / NGINX or Gateway API weighted routes |
+| Analysis | Prometheus queries: error rate, p95 latency, saturation — gates each step |
+| Database changes | Expand-contract migrations so both versions run against one schema |
 
-## Traffic and deployment flow
+## How it works
 
-1. Deploy green with no production traffic. 2. Run smoke and contract tests against green. 3. Shift traffic (all at once or in steps) while watching error rate and latency. 4. Keep blue running for instant rollback, then scale it down.
+1. Deploy green alongside blue; run smoke tests against green via preview URL/header routing.
+2. Shift 10% -> analyse -> 50% -> analyse -> 100%, pausing or auto-rolling-back on SLO breach.
+3. Keep blue warm for an agreed bake period; then scale blue down (it becomes the next green).
 
-## High availability and disaster recovery
+## Key design decisions
 
-Rollback is a selector change, not a redeploy. Database changes must be backward-compatible (expand-and-contract migrations) so both versions can run against the same schema.
+- **Blue/green vs canary:** Blue/green = two full versions, coarse steps, instant rollback. Canary = small % first, finer risk control, slower. Argo Rollouts supports both.
+- **Stateful changes:** Never couple a destructive schema change to a blue/green cutover; expand first, contract later.
 
-## Observability
+## Reliability
 
-Compare blue vs green dashboards; automated analysis aborts promotion if errors or p95 latency breach thresholds.
+Rollback is a traffic flip, tested regularly. Analysis templates must use user-facing SLIs, not CPU. Ensure capacity headroom for 2x pods during release (Karpenter buffer / over-provisioning).
 
 ## Security
 
-Same IRSA roles and network policies for both colours; image signing and scanning gate promotion.
+Preview endpoints authenticated/not publicly routable; same IRSA/image-signing policy for both colours.
 
-## Scaling
+## Cost considerations
 
-Green is sized for full production load before cutover; HPA settings mirror blue. Capacity and load testing verify green under peak traffic.
+Temporary double capacity; schedule large releases with headroom, scale old colour down promptly after bake.
 
-## Trade-offs
+## Failure modes
 
-Double the pod footprint during a release and more moving parts, in exchange for near-instant rollback and no mixed-version traffic.
+| Failure | Response |
+|---|---|
+| Green passes smoke, fails at 50% | Analysis halts and rolls back automatically; blue never stopped serving. |
+| Shared dependency saturation | Both colours hit the same DB — load-test green's query patterns before shifting. |
+
+## Observability checklist
+
+- [ ] Golden signals per service: latency, traffic, errors, saturation
+- [ ] SLOs defined at the user boundary with burn-rate alerts
+- [ ] Structured logs shipped centrally with retention set
+- [ ] Distributed traces across service boundaries (OpenTelemetry)
+- [ ] Dashboards linked from alerts; every alert links a runbook
+- [ ] Synthetic checks on critical user journeys
+
+## Delivery & operations checklist
+
+- [ ] Infrastructure as code; peer-reviewed plans; no console changes
+- [ ] Immutable artefacts promoted by digest; automated rollback rehearsed
+- [ ] Backups taken **and restores tested** on a schedule
+- [ ] Capacity headroom for AZ loss / traffic spike, explicitly sized
+- [ ] Game-day / failover drill at least quarterly
+- [ ] Cost tagged by team/environment/project and reviewed weekly
+
+## When not to use this
+
+Low-risk, frequently deployed services usually do better with rolling/canary deploys and fast automated rollback; blue/green's double capacity is wasted there.
+
+## Related architectures
+
+See the [index](../README.md) for the full set: EKS and ECS deployment,
+multi-region variants, Kafka hybrid streaming, blue/green delivery,
+the CI/CD pipeline, and incident response.
