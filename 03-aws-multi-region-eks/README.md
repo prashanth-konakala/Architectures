@@ -1,6 +1,6 @@
 # AWS Multi-Region Architecture with EKS
 
-> Active-active (or active-passive) EKS across two AWS regions: global traffic steering, replicated data, per-region GitOps, and a tested failover that does not depend on heroics.
+> Active-active (or active-passive) EKS across two AWS regions: global traffic steering, replicated data, per-region Spinnaker pipelines, and a tested failover that does not depend on heroics.
 
 By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
 Reference architecture: adapt names, regions, sizes and thresholds to your
@@ -27,8 +27,8 @@ flowchart TB
     end
     DB1 <-->|replication| DB2
     S3A <-->|cross-region replication| S3B
-    GIT[Git] --> ARGO1[GitOps A] --> EKS1
-    GIT --> ARGO2[GitOps B] --> EKS2
+    GIT[Bitbucket + Jenkins/Jules] --> SPIN1[Spinnaker A] --> EKS1
+    GIT --> SPIN2[Spinnaker B] --> EKS2
 ```
 
 ## Context — when this fits
@@ -40,16 +40,16 @@ Workloads with strict availability/latency or data-residency needs that justify 
 | Component | Role |
 |---|---|
 | Traffic steering | Route 53 health/latency routing or Global Accelerator anycast IPs |
-| Clusters | Independent EKS per region; identical manifests via GitOps, region values as overlays |
+| Clusters | Independent EKS per region; identical manifests deployed per region via Spinnaker pipelines, region values as overlays |
 | Database | Aurora Global Database / DynamoDB global tables; explicit write-region policy |
 | Object storage | S3 Cross-Region Replication with versioning |
 | Queues/events | Regional queues with replay/idempotency; avoid cross-region synchronous calls |
-| Secrets/config | Replicated via Secrets Manager multi-region or GitOps-sealed secrets |
+| Secrets/config | Replicated via Secrets Manager multi-region; config versioned in Bitbucket and applied by the pipeline |
 
 ## How it works
 
 1. Normal: users land in the nearest healthy region; writes go to the designated primary data region (active-passive writes) or are conflict-resolved (active-active, only if the data model allows).
-2. Failover: health checks fail -> DNS/accelerator shifts traffic -> secondary DB promoted if needed -> GitOps already keeps app version in sync.
+2. Failover: health checks fail -> DNS/accelerator shifts traffic -> secondary DB promoted if needed -> Spinnaker pipelines already keep the app version in sync across regions.
 3. Failback: planned, rehearsed, with replication caught up and writes reconciled — never automatic and untested.
 
 ## Key design decisions

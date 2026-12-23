@@ -17,11 +17,11 @@ flowchart TB
     U[Users] --> ALB[ALB / Ingress weights]
     ALB -->|100% stable| BLUE[Blue: v1 pods]
     ALB -.->|0% then 10/50/100%| GREEN[Green: v2 pods]
-    GIT[Git] --> ARGO[Argo Rollouts / Flagger]
-    ARGO --> BLUE
-    ARGO --> GREEN
-    PROM[Prometheus SLO metrics] --> ARGO
-    ARGO -->|error burn or latency breach| RB[Automatic rollback:<br/>traffic back to blue]
+    GIT[Bitbucket + Jenkins/Jules] --> SPIN[Spinnaker canary/blue-green]
+    SPIN --> BLUE
+    SPIN --> GREEN
+    OBS[Splunk / Dynatrace SLO analysis] --> SPIN
+    SPIN -->|error burn or latency breach| RB[Automatic rollback:<br/>traffic back to blue]
 ```
 
 ## Context — when this fits
@@ -32,9 +32,9 @@ High-risk releases where rollback must be seconds, not a redeploy. Blue/green tr
 
 | Component | Role |
 |---|---|
-| Controller | Argo Rollouts or Flagger managing ReplicaSets and traffic weights |
+| Controller | Spinnaker canary/blue-green pipeline managing ReplicaSets and ALB weighted target-group traffic, gated by Splunk/Dynatrace analysis |
 | Traffic shifting | ALB target-group weights / NGINX or Gateway API weighted routes |
-| Analysis | Prometheus queries: error rate, p95 latency, saturation — gates each step |
+| Analysis | Splunk/Dynatrace queries: error rate, p95 latency, saturation — gates each step |
 | Database changes | Expand-contract migrations so both versions run against one schema |
 
 ## How it works
@@ -45,7 +45,7 @@ High-risk releases where rollback must be seconds, not a redeploy. Blue/green tr
 
 ## Key design decisions
 
-- **Blue/green vs canary:** Blue/green = two full versions, coarse steps, instant rollback. Canary = small % first, finer risk control, slower. Argo Rollouts supports both.
+- **Blue/green vs canary:** Blue/green = two full versions, coarse steps, instant rollback. Canary = small % first, finer risk control, slower. Spinnaker supports both patterns.
 - **Stateful changes:** Never couple a destructive schema change to a blue/green cutover; expand first, contract later.
 
 ## Reliability

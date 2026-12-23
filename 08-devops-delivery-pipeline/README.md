@@ -1,6 +1,6 @@
 # DevOps Delivery Pipeline (CI/CD)
 
-> From commit to production with quality and security gates: build once, scan everything, promote the same immutable artefact through environments, deploy by GitOps, verify by SLO.
+> From commit to production with quality and security gates: build once, scan everything, promote the same immutable artefact through environments, deploy by Spinnaker, verify by SLO.
 
 By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
 Reference architecture: adapt names, regions, sizes and thresholds to your
@@ -22,8 +22,8 @@ flowchart LR
     STG --> GATE{Approval / policy gate}
     GATE --> PROD[Production deploy<br/>canary or blue/green]
     PROD --> VERIFY[SLO verification<br/>auto-rollback on burn]
-    GIT[GitOps repo] --> STG
-    GIT --> PROD
+    SPIN[Spinnaker pipeline] --> STG
+    SPIN --> PROD
 ```
 
 ## Context — when this fits
@@ -36,7 +36,7 @@ The delivery system is a product: its users are engineers, its SLO is lead time 
 |---|---|
 | CI | Fast feedback: lint, unit tests, SAST, secret scanning, dependency/CVE scan |
 | Artefact | One immutable image per commit, SBOM generated, signed (cosign), promoted by digest |
-| CD | GitOps for Kubernetes; CodeDeploy/ECS updates for ECS; IaC via Terraform with plan review |
+| CD | Spinnaker blue-green/canary for Kubernetes (EKS) and ECS, with AWS CodeDeploy where ECS-native shifting fits; IaC via Terraform with plan review; Bitbucket source, Jenkins/Jules + Maven CI, images in ECR |
 | Environments | Ephemeral PR envs where feasible; staging mirrors prod topology at smaller scale |
 | Verification | Smoke tests, synthetic checks, SLO burn analysis with automatic rollback |
 

@@ -1,6 +1,6 @@
 # Deployment Architecture on AWS EKS
 
-> A production-shaped Kubernetes platform on Amazon EKS: managed control plane, Karpenter/managed node groups across three AZs, ALB ingress, IRSA for pod-level AWS access, and GitOps delivery.
+> A production-shaped Kubernetes platform on Amazon EKS: managed control plane, Karpenter/managed node groups across three AZs, ALB ingress, IRSA for pod-level AWS access, and Spinnaker blue-green delivery.
 
 By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
 Reference architecture: adapt names, regions, sizes and thresholds to your
@@ -23,8 +23,8 @@ flowchart TB
     PODS -->|IRSA| AWS[AWS APIs: S3, SQS, DynamoDB]
     PODS --> RDS[(RDS / Aurora<br/>Multi-AZ)]
     PODS --> REDIS[(ElastiCache Redis)]
-    GIT[Git repo] --> ARGO[Argo CD / Flux] --> EKS
-    CI[CI: build, test, scan] --> ECR[Amazon ECR] --> ARGO
+    GIT[Bitbucket] --> SPIN[Spinnaker] --> EKS
+    CI[Jenkins/Jules CI: Maven build, test, scan] --> ECR[Amazon ECR] --> SPIN
     EKS --> OBS[Prometheus, Grafana, Loki, OTel]
 ```
 
@@ -41,13 +41,13 @@ Teams standardising on Kubernetes who want AWS-managed control plane, portable w
 | Ingress | AWS Load Balancer Controller (ALB) or Gateway API; TLS via ACM |
 | Identity | IRSA (IAM Roles for Service Accounts) — no node-wide credentials |
 | Storage | EBS CSI (gp3) for block, EFS where shared POSIX is truly needed |
-| Delivery | GitOps (Argo CD/Flux); CI builds/scans images into ECR |
+| Delivery | Spinnaker blue-green/canary pipelines; Jenkins/Jules builds with Maven, scans and pushes images into ECR; Bitbucket is the source |
 | Observability | Prometheus/Grafana/Loki/OpenTelemetry; CloudWatch for control-plane logs |
 
 ## How it works
 
 1. Request: Route 53 -> WAF -> ALB -> Ingress -> Service -> healthy pods only (readiness gates traffic).
-2. Deploy: merge -> CI builds, tests, scans, pushes immutable image tag/digest to ECR -> GitOps syncs manifests -> rolling update honours PodDisruptionBudgets.
+2. Deploy: merge in Bitbucket -> Jenkins/Jules builds with Maven, tests, scans, pushes immutable image tag/digest to ECR -> Spinnaker deploys the new version (blue-green/canary with ALB weighted target groups) honouring PodDisruptionBudgets.
 3. Scale: HPA scales pods on CPU/custom metrics; Karpenter provisions nodes when pods are pending, consolidates when idle.
 4. Data: pods reach RDS/ElastiCache in private subnets; AWS API calls use short-lived IRSA credentials.
 
@@ -74,7 +74,7 @@ Karpenter consolidation + Spot for fault-tolerant workloads; right-size requests
 | Failure | Response |
 |---|---|
 | AZ impairment | Pods reschedule to surviving AZs if capacity headroom exists; pre-provision buffer or accept slower scale-up. |
-| Bad deploy | GitOps rollback to previous digest; automated rollback on SLO burn. |
+| Bad deploy | Spinnaker rollback to the previous version/digest (traffic flip via ALB target groups); automated rollback on SLO burn in Splunk/Dynatrace analysis. |
 | Node pressure | Priority classes evict low-priority batch first; alerts on saturation before eviction storms. |
 
 ## Observability checklist
