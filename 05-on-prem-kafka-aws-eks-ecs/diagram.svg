@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820" role="img" aria-label="On-Premises Kafka Streaming to AWS EKS/ECS">
+<defs>
+<marker id="ah-traffic" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/></marker>
+<marker id="ah-deploy" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9333ea"/></marker>
+<marker id="ah-telemetry" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#0d9488"/></marker>
+<marker id="ah-rollback" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#dc2626"/></marker>
+<marker id="ah-data" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b45309"/></marker>
+<marker id="ah-control" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/></marker>
+<filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.12"/></filter>
+<style>text{font-family:Inter,Segoe UI,Arial,sans-serif} .title{font-size:30px;font-weight:750;fill:#0f172a} .subtitle{font-size:15px;fill:#475569} .zone{font-size:14px;font-weight:700;letter-spacing:.06em} .node{font-size:14.5px;font-weight:700;fill:#0f172a} .sub{font-size:12.5px;fill:#475569} .label{font-size:12px;font-weight:600;paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round} .legend{font-size:12.5px;fill:#334155}</style>
+</defs>
+<rect width="1280" height="820" fill="#f8fafc"/>
+<rect x="24" y="20" width="1232" height="780" rx="24" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="56" y="68" class="title">On-Premises Kafka Streaming to AWS EKS/ECS</text>
+<text x="56" y="94" class="subtitle">Hybrid events · private connectivity · schema governance · idempotent consumers</text>
+<text x="1224" y="68" text-anchor="end" font-size="13" font-weight="700" fill="#64748b">PRASHANTH KONAKALA</text>
+<text x="1224" y="90" text-anchor="end" font-size="12" fill="#94a3b8">DevOps · SRE · AWS</text>
+<rect x="44" y="150" width="390" height="430" rx="18" fill="#fdf4ff" stroke="#a21caf" stroke-width="1.6" stroke-dasharray="7 5"/><rect x="58" y="162" width="219.79999999999998" height="26" rx="13" fill="#ffffff" stroke="#a21caf"/><text x="69" y="180" class="zone" fill="#a21caf">ON-PREMISES DATA CENTRE</text>
+<rect x="650" y="125" width="586" height="500" rx="18" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" stroke-dasharray="7 5"/><rect x="664" y="137" width="116.6" height="26" rx="13" fill="#ffffff" stroke="#d97706"/><text x="675" y="155" class="zone" fill="#d97706">AWS ACCOUNT</text>
+<g filter="url(#shadow)"><rect x="80" y="235" width="150" height="96" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/><circle cx="108" cy="265" r="17" fill="#64748b"/><text x="108" y="271" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">▣</text><text x="130" y="263" class="node">Source</text><text x="130" y="282" class="node">systems</text><text x="98" y="303" class="sub">business events</text></g>
+<g filter="url(#shadow)"><rect x="255" y="235" width="160" height="110" rx="14" fill="#fdf4ff" stroke="#a21caf" stroke-width="1.8"/><circle cx="283" cy="265" r="17" fill="#a21caf"/><text x="283" y="271" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">≋</text><text x="305" y="269" class="node">Kafka cluster</text><text x="273" y="290" class="sub">topics · partitions</text><text x="273" y="306" class="sub">Schema Registry</text></g>
+<g filter="url(#shadow)"><rect x="170" y="420" width="210" height="96" rx="14" fill="#fdf4ff" stroke="#a21caf" stroke-width="1.8"/><circle cx="198" cy="450" r="17" fill="#a21caf"/><text x="198" y="456" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">≋</text><text x="220" y="454" class="node">Kafka Connect</text><text x="188" y="475" class="sub">MirrorMaker 2</text><text x="188" y="491" class="sub">replication</text></g>
+<g filter="url(#shadow)"><rect x="700" y="250" width="200" height="110" rx="14" fill="#fdf4ff" stroke="#a21caf" stroke-width="1.8"/><circle cx="728" cy="280" r="17" fill="#a21caf"/><text x="728" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">≋</text><text x="750" y="284" class="node">Amazon MSK</text><text x="718" y="305" class="sub">or Kafka on EKS</text><text x="718" y="321" class="sub">TLS · private link</text></g>
+<g filter="url(#shadow)"><rect x="955" y="250" width="230" height="110" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/><circle cx="983" cy="280" r="17" fill="#2563eb"/><text x="983" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">▦</text><text x="1005" y="284" class="node">Consumers</text><text x="973" y="305" class="sub">EKS / ECS services</text><text x="973" y="321" class="sub">idempotent processing</text></g>
+<g filter="url(#shadow)"><rect x="700" y="470" width="200" height="86" rx="14" fill="#fefce8" stroke="#ca8a04" stroke-width="1.8"/><circle cx="728" cy="500" r="17" fill="#ca8a04"/><text x="728" y="506" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">⛁</text><text x="750" y="504" class="node">RDS / DynamoDB</text><text x="718" y="525" class="sub">state · projections</text></g>
+<g filter="url(#shadow)"><rect x="955" y="470" width="230" height="86" rx="14" fill="#fefce8" stroke="#ca8a04" stroke-width="1.8"/><circle cx="983" cy="500" r="17" fill="#ca8a04"/><text x="983" y="506" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">⛁</text><text x="1005" y="504" class="node">S3 data lake</text><text x="973" y="525" class="sub">events · replay</text></g>
+<g filter="url(#shadow)"><rect x="955" y="590" width="230" height="76" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/><circle cx="983" cy="620" r="17" fill="#dc2626"/><text x="983" y="626" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">⛨</text><text x="1005" y="624" class="node">Dead-letter queue</text><text x="973" y="645" class="sub">topic / SQS DLQ</text></g>
+<polyline points="230,283 255,283" fill="none" stroke="#b45309" stroke-width="2.4" stroke-dasharray="" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-data)"/>
+<text x="242" y="268" text-anchor="middle" class="label" fill="#b45309">publish</text>
+<polyline points="335,345 300,420" fill="none" stroke="#b45309" stroke-width="2.4" stroke-dasharray="" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-data)"/>
+<text x="350" y="390" text-anchor="middle" class="label" fill="#b45309">consume</text>
+<polyline points="380,468 700,305" fill="none" stroke="#b45309" stroke-width="2.4" stroke-dasharray="" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-data)"/>
+<text x="545" y="365" text-anchor="middle" class="label" fill="#b45309">TLS · VPN / Direct Connect / PrivateLink</text>
+<polyline points="900,305 955,305" fill="none" stroke="#b45309" stroke-width="2.4" stroke-dasharray="" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-data)"/>
+<text x="928" y="290" text-anchor="middle" class="label" fill="#b45309">consume</text>
+<polyline points="1010,360 850,470" fill="none" stroke="#b45309" stroke-width="2.4" stroke-dasharray="" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-data)"/>
+<text x="915" y="425" text-anchor="middle" class="label" fill="#b45309">write</text>
+<polyline points="1070,360 1070,470" fill="none" stroke="#b45309" stroke-width="2.4" stroke-dasharray="" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-data)"/>
+<text x="1125" y="420" text-anchor="middle" class="label" fill="#b45309">archive</text>
+<polyline points="1120,360 1120,590" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="7 5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-rollback)"/>
+<text x="1165" y="485" text-anchor="middle" class="label" fill="#dc2626">poison events</text>
+<polyline points="335,345 380,430" fill="none" stroke="#64748b" stroke-width="2.4" stroke-dasharray="2 4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-control)"/>
+<text x="430" y="390" text-anchor="middle" class="label" fill="#64748b">schema</text>
+<text x="430" y="405" text-anchor="middle" class="label" fill="#64748b">compatibility</text>
+<rect x="44" y="738" width="1192" height="42" rx="12" fill="#f8fafc" stroke="#e2e8f0"/><text x="56" y="765" class="legend" font-weight="700">Legend</text>
+<line x1="128" y1="760" x2="170" y2="760" stroke="#b45309" stroke-width="2.6" stroke-dasharray="" marker-end="url(#ah-data)"/><text x="178" y="765" class="legend">Event flow</text>
+<line x1="258.0" y1="760" x2="300.0" y2="760" stroke="#64748b" stroke-width="2.6" stroke-dasharray="2 4" marker-end="url(#ah-control)"/><text x="308.0" y="765" class="legend">Schema control</text>
+<line x1="416.8" y1="760" x2="458.8" y2="760" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="7 5" marker-end="url(#ah-rollback)"/><text x="466.8" y="765" class="legend">Failure handling</text>
+</svg>

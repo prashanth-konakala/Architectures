@@ -8,6 +8,10 @@ context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
+![Architecture diagram](diagram.svg)
+
+*Visual diagram above. Editable Mermaid source below — keep both in sync when the architecture changes.*
+
 ```mermaid
 flowchart LR
     subgraph ONPREM[On-premises data centre]

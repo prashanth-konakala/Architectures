@@ -6,7 +6,9 @@
 
 By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
 
-Each architecture is a self-contained document with a Mermaid diagram,
+Each architecture is a self-contained document with a polished visual
+`diagram.svg` (Lucid-style zones, labelled arrows and legend) plus the
+editable Mermaid source it was drawn from,
 component breakdown, design decisions, and reliability / security / cost
 considerations. They are deliberately vendor-practical (AWS, Kubernetes,
 ECS, Kafka) and written to be adapted, not copied blindly: placeholder
@@ -28,7 +30,7 @@ names and thresholds must be replaced and reviewed for your context.
 
 ## How to read these
 
-1. Start with the diagram — if the shape does not match your constraints,
+1. Start with the visual diagram (`diagram.svg` in each folder) — if the shape does not match your constraints,
    the details will not save it.
 2. Read **Key design decisions** and **When not to use this** before the
    component list; trade-offs matter more than tool names.
