@@ -8,7 +8,7 @@ context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
-![Architecture diagram](diagram-v2.svg)
+![Architecture diagram](diagram-v3.svg)
 
 *Visual diagram above. Editable Mermaid source below — keep both in sync when the architecture changes.*
 
@@ -25,7 +25,7 @@ flowchart TB
     PODS --> REDIS[(ElastiCache Redis)]
     GIT[Bitbucket] --> SPIN[Spinnaker] --> EKS
     CI[Jenkins/Jules CI: Maven build, test, scan] --> ECR[Amazon ECR] --> SPIN
-    EKS --> OBS[Prometheus, Grafana, Loki, OTel]
+    EKS --> OBS[Dynatrace, Splunk, Datadog, OTel]
 ```
 
 ## Context — when this fits
@@ -42,7 +42,7 @@ Teams standardising on Kubernetes who want AWS-managed control plane, portable w
 | Identity | IRSA (IAM Roles for Service Accounts) — no node-wide credentials |
 | Storage | EBS CSI (gp3) for block, EFS where shared POSIX is truly needed |
 | Delivery | Spinnaker blue-green/canary pipelines; Jenkins/Jules builds with Maven, scans and pushes images into ECR; Bitbucket is the source |
-| Observability | Prometheus/Grafana/Loki/OpenTelemetry; CloudWatch for control-plane logs |
+| Observability | Dynatrace, Splunk, Datadog and OpenTelemetry (recently adopted); CloudWatch for control-plane logs |
 
 ## How it works
 
