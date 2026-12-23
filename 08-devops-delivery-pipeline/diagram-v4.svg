@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1080" viewBox="0 0 1680 1080" role="img" aria-label="DevOps Delivery Pipeline (CI/CD)">
+<defs>
+<marker id="ah-traffic" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/></marker>
+<marker id="ah-deploy" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#9333ea"/></marker>
+<marker id="ah-data" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#d97706"/></marker>
+<marker id="ah-telemetry" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#0d9488"/></marker>
+<marker id="ah-rollback" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#dc2626"/></marker>
+<marker id="ah-control" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/></marker>
+<filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.14"/></filter>
+<style>
+.title{font:700 30px Arial,Helvetica,sans-serif;fill:#0f172a}
+.subtitle{font:400 16px Arial,Helvetica,sans-serif;fill:#475569}
+.author{font:700 13px Arial,Helvetica,sans-serif;fill:#64748b;letter-spacing:2px}
+.zone{font:700 15px Arial,Helvetica,sans-serif;fill:#334155;letter-spacing:1.2px}
+.node{font:700 18px Arial,Helvetica,sans-serif;fill:#0f172a}
+.sub{font:400 14px Arial,Helvetica,sans-serif;fill:#475569}
+.alabel{font:700 14px Arial,Helvetica,sans-serif;paint-order:stroke;stroke:#ffffff;stroke-width:6px;stroke-linejoin:round}
+.legend{font:400 15px Arial,Helvetica,sans-serif;fill:#334155}
+.legendtitle{font:700 15px Arial,Helvetica,sans-serif;fill:#0f172a}
+</style></defs>
+<rect width="1680" height="1080" fill="#ffffff"/>
+<text x="56" y="58" class="title">DevOps Delivery Pipeline (CI/CD)</text>
+<text x="56" y="90" class="subtitle">Build once · scan everything · promote immutable artefact · verify by SLO</text>
+<text x="1624" y="52" text-anchor="end" class="author">PRASHANTH KONAKALA</text>
+<text x="1624" y="76" text-anchor="end" class="subtitle">DevOps · SRE · AWS</text>
+<rect x="56" y="140" width="1568" height="330" rx="22" fill="#faf5ff" stroke="#9333ea" stroke-width="2" stroke-dasharray="10 8"/>
+<rect x="78" y="156" width="227" height="34" rx="17" fill="#ffffff" stroke="#9333ea" stroke-width="1.6"/>
+<text x="192" y="179" text-anchor="middle" class="zone">CONTINUOUS INTEGRATION</text>
+<rect x="56" y="540" width="1568" height="390" rx="22" fill="#eff6ff" stroke="#2563eb" stroke-width="2" stroke-dasharray="10 8"/>
+<rect x="78" y="556" width="219" height="34" rx="17" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="187" y="579" text-anchor="middle" class="zone">DELIVERY &amp; PRODUCTION</text>
+<path d="M330,326 L400,326" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M650,326 L720,326" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M1020,326 L1090,326" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M1340,326 L1400,326" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M1510,382 L1510,650" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M1400,706 L1340,706" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M1090,706 L1020,706" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M720,706 L650,706" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M400,706 L340,706" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ah-telemetry)"/>
+<path d="M220,650 L220,500 L525,500 L525,650" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ah-rollback)"/>
+<g filter="url(#shadow)"><rect x="100" y="270" width="230" height="112" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="134" cy="304" r="19" fill="#2563eb"/><text x="134" y="311" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">◉</text>
+<text x="229.0" y="310" text-anchor="middle" class="node">Developer</text>
+<text x="215.0" y="338" text-anchor="middle" class="sub">commit</text>
+</g>
+<g filter="url(#shadow)"><rect x="400" y="270" width="250" height="112" rx="16" fill="#ffffff" stroke="#9333ea" stroke-width="2"/>
+<circle cx="434" cy="304" r="19" fill="#9333ea"/><text x="434" y="311" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⚙</text>
+<text x="539.0" y="310" text-anchor="middle" class="node">Bitbucket PR</text>
+<text x="525.0" y="338" text-anchor="middle" class="sub">review · checks</text>
+</g>
+<g filter="url(#shadow)"><rect x="720" y="255" width="300" height="140" rx="16" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<circle cx="754" cy="289" r="19" fill="#9333ea"/><text x="754" y="296" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⚙</text>
+<text x="884.0" y="295" text-anchor="middle" class="node">Jenkins / Jules gates</text>
+<text x="870.0" y="323" text-anchor="middle" class="sub">lint · unit tests</text>
+<text x="870.0" y="344" text-anchor="middle" class="sub">SAST · dependency scan</text>
+</g>
+<g filter="url(#shadow)"><rect x="1090" y="270" width="250" height="112" rx="16" fill="#ffffff" stroke="#9333ea" stroke-width="2"/>
+<circle cx="1124" cy="304" r="19" fill="#9333ea"/><text x="1124" y="311" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⚙</text>
+<text x="1229.0" y="310" text-anchor="middle" class="node">Build + sign</text>
+<text x="1215.0" y="338" text-anchor="middle" class="sub">image · SBOM</text>
+<text x="1215.0" y="359" text-anchor="middle" class="sub">provenance</text>
+</g>
+<g filter="url(#shadow)"><rect x="1400" y="270" width="220" height="112" rx="16" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<circle cx="1434" cy="304" r="19" fill="#9333ea"/><text x="1434" y="311" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">☁</text>
+<text x="1524.0" y="310" text-anchor="middle" class="node">Amazon ECR</text>
+<text x="1510.0" y="338" text-anchor="middle" class="sub">immutable digest</text>
+</g>
+<g filter="url(#shadow)"><rect x="1400" y="650" width="220" height="112" rx="16" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="1434" cy="684" r="19" fill="#2563eb"/><text x="1434" y="691" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">▦</text>
+<text x="1524.0" y="690" text-anchor="middle" class="node">Staging</text>
+<text x="1510.0" y="718" text-anchor="middle" class="sub">integration +</text>
+<text x="1510.0" y="739" text-anchor="middle" class="sub">contract tests</text>
+</g>
+<g filter="url(#shadow)"><rect x="1090" y="650" width="250" height="112" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<circle cx="1124" cy="684" r="19" fill="#64748b"/><text x="1124" y="691" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⛨</text>
+<text x="1229.0" y="690" text-anchor="middle" class="node">Policy gate</text>
+<text x="1215.0" y="718" text-anchor="middle" class="sub">approval</text>
+<text x="1215.0" y="739" text-anchor="middle" class="sub">policy checks</text>
+</g>
+<g filter="url(#shadow)"><rect x="720" y="650" width="300" height="112" rx="16" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<circle cx="754" cy="684" r="19" fill="#9333ea"/><text x="754" y="691" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⚙</text>
+<text x="884.0" y="690" text-anchor="middle" class="node">Spinnaker</text>
+<text x="870.0" y="718" text-anchor="middle" class="sub">blue-green / canary</text>
+<text x="870.0" y="739" text-anchor="middle" class="sub">per environment</text>
+</g>
+<g filter="url(#shadow)"><rect x="400" y="650" width="250" height="112" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<circle cx="434" cy="684" r="19" fill="#16a34a"/><text x="434" y="691" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">●</text>
+<text x="539.0" y="690" text-anchor="middle" class="node">Production</text>
+<text x="525.0" y="718" text-anchor="middle" class="sub">canary / blue-green</text>
+</g>
+<g filter="url(#shadow)"><rect x="100" y="650" width="240" height="112" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<circle cx="134" cy="684" r="19" fill="#0d9488"/><text x="134" y="691" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">◎</text>
+<text x="234.0" y="690" text-anchor="middle" class="node">SLO verification</text>
+<text x="220.0" y="718" text-anchor="middle" class="sub">Dynatrace · Splunk</text>
+<text x="220.0" y="739" text-anchor="middle" class="sub">Datadog · OpenTelemetry</text>
+</g>
+<text x="1370" y="308" text-anchor="middle" class="alabel" fill="#9333ea">push digest</text>
+<text x="1560" y="520" text-anchor="middle" class="alabel" fill="#9333ea">promote</text>
+<text x="1055" y="688" text-anchor="middle" class="alabel" fill="#9333ea">approved</text>
+<text x="685" y="688" text-anchor="middle" class="alabel" fill="#9333ea">deploy prod</text>
+<text x="370" y="688" text-anchor="middle" class="alabel" fill="#0d9488">verify</text>
+<text x="372" y="482" text-anchor="middle" class="alabel" fill="#dc2626">rollback / fix forward</text>
+<rect x="56" y="988" width="1568" height="62" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="88" y="1027" class="legendtitle">Legend</text>
+<path d="M190,1019 L242,1019" stroke="#9333ea" stroke-width="3.5" marker-end="url(#ah-deploy)"/>
+<text x="254" y="1025" class="legend">Deployment</text>
+<path d="M388.0,1019 L440.0,1019" stroke="#0d9488" stroke-width="3.5" stroke-dasharray="9 7" marker-end="url(#ah-telemetry)"/>
+<text x="452.0" y="1025" class="legend">Telemetry / analysis</text>
+<path d="M664.0,1019 L716.0,1019" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="9 7" marker-end="url(#ah-rollback)"/>
+<text x="728.0" y="1025" class="legend">Rollback / failure</text>
+</svg>

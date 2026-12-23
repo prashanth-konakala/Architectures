@@ -1,6 +1,6 @@
 # Blue/Green Deployments on ECS
 
-> Blue/green on ECS with CodeDeploy: two target groups, test listener for validation, weighted traffic shifting, CloudWatch-alarm-driven automatic rollback.
+> Blue/green on ECS with Spinnaker / CodeDeploy: two target groups, test listener for validation, weighted traffic shifting, Dynatrace/Datadog/Splunk-alarm-driven automatic rollback.
 
 By **Prashanth Konakala** — DevOps & Site Reliability Engineer.
 Reference architecture: adapt names, regions, sizes and thresholds to your
@@ -8,7 +8,7 @@ context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
-![Architecture diagram](diagram-v2.svg)
+![Architecture diagram](diagram-v4.svg)
 
 *Visual diagram above. Editable Mermaid source below — keep both in sync when the architecture changes.*
 
@@ -21,7 +21,7 @@ flowchart TB
     TL --> TG2
     CD[CodeDeploy] --> TG1
     CD --> TG2
-    CW[CloudWatch alarms:<br/>5xx, latency] --> CD
+    CW[Dynatrace/Datadog/Splunk alarms:<br/>5xx, latency] --> CD
     CD -->|alarm| RB[Rollback to blue]
 ```
 
@@ -36,7 +36,7 @@ ECS services needing controlled cutover with pre-production validation on the re
 | Deployment controller | ECS service with CODE_DEPLOY controller, or ECS native blue/green where available |
 | Target groups | Blue and green target groups on one ALB; prod + test listeners |
 | Hooks | Lambda lifecycle hooks: BeforeInstall, AfterAllowTestTraffic, BeforeAllowTraffic, AfterAllowTraffic |
-| Alarms | CloudWatch alarms wired to CodeDeploy auto-rollback |
+| Alarms | Dynatrace/Datadog/Splunk alarms wired to auto-rollback |
 
 ## How it works
 

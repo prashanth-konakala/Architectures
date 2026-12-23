@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1080" viewBox="0 0 1680 1080" role="img" aria-label="Blue/Green Deployments on EKS">
+<defs>
+<marker id="ah-traffic" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/></marker>
+<marker id="ah-deploy" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#9333ea"/></marker>
+<marker id="ah-data" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#d97706"/></marker>
+<marker id="ah-telemetry" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#0d9488"/></marker>
+<marker id="ah-rollback" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#dc2626"/></marker>
+<marker id="ah-control" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/></marker>
+<filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.14"/></filter>
+<style>
+.title{font:700 30px Arial,Helvetica,sans-serif;fill:#0f172a}
+.subtitle{font:400 16px Arial,Helvetica,sans-serif;fill:#475569}
+.author{font:700 13px Arial,Helvetica,sans-serif;fill:#64748b;letter-spacing:2px}
+.zone{font:700 15px Arial,Helvetica,sans-serif;fill:#334155;letter-spacing:1.2px}
+.node{font:700 18px Arial,Helvetica,sans-serif;fill:#0f172a}
+.sub{font:400 14px Arial,Helvetica,sans-serif;fill:#475569}
+.alabel{font:700 14px Arial,Helvetica,sans-serif;paint-order:stroke;stroke:#ffffff;stroke-width:6px;stroke-linejoin:round}
+.legend{font:400 15px Arial,Helvetica,sans-serif;fill:#334155}
+.legendtitle{font:700 15px Arial,Helvetica,sans-serif;fill:#0f172a}
+</style></defs>
+<rect width="1680" height="1080" fill="#ffffff"/>
+<text x="56" y="58" class="title">Blue/Green Deployments on EKS</text>
+<text x="56" y="90" class="subtitle">Weighted traffic shifting · automated analysis · instant rollback</text>
+<text x="1624" y="52" text-anchor="end" class="author">PRASHANTH KONAKALA</text>
+<text x="1624" y="76" text-anchor="end" class="subtitle">DevOps · SRE · AWS</text>
+<rect x="560" y="140" width="1064" height="560" rx="22" fill="#eff6ff" stroke="#2563eb" stroke-width="2" stroke-dasharray="10 8"/>
+<rect x="582" y="156" width="210" height="34" rx="17" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="687" y="179" text-anchor="middle" class="zone">AMAZON EKS NAMESPACE</text>
+<path d="M286,386 L620,386" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#ah-traffic)"/>
+<path d="M890,360 L1080,300" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#ah-traffic)"/>
+<path d="M890,420 L1080,500" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#ah-traffic)"/>
+<path d="M390,796 L500,796" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M660,740 L660,442" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M820,770 L1000,650 L1080,560" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M1100,740 L1100,582" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ah-telemetry)"/>
+<path d="M1270,796 L1330,796" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ah-rollback)"/>
+<path d="M1475,740 L1475,342 L1380,342" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ah-rollback)"/>
+<g filter="url(#shadow)"><rect x="56" y="330" width="230" height="112" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="90" cy="364" r="19" fill="#2563eb"/><text x="90" y="371" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">◉</text>
+<text x="185.0" y="370" text-anchor="middle" class="node">Users</text>
+<text x="171.0" y="398" text-anchor="middle" class="sub">production traffic</text>
+</g>
+<g filter="url(#shadow)"><rect x="620" y="330" width="270" height="112" rx="16" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="654" cy="364" r="19" fill="#2563eb"/><text x="654" y="371" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⬢</text>
+<text x="769.0" y="370" text-anchor="middle" class="node">ALB / Ingress</text>
+<text x="755.0" y="398" text-anchor="middle" class="sub">weighted routing</text>
+</g>
+<g filter="url(#shadow)"><rect x="1080" y="230" width="300" height="112" rx="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<circle cx="1114" cy="264" r="19" fill="#2563eb"/><text x="1114" y="271" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">●</text>
+<text x="1244.0" y="270" text-anchor="middle" class="node">BLUE · v1</text>
+<text x="1230.0" y="298" text-anchor="middle" class="sub">stable pods</text>
+<text x="1230.0" y="319" text-anchor="middle" class="sub">100% → 0%</text>
+</g>
+<g filter="url(#shadow)"><rect x="1080" y="470" width="300" height="112" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<circle cx="1114" cy="504" r="19" fill="#16a34a"/><text x="1114" y="511" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">●</text>
+<text x="1244.0" y="510" text-anchor="middle" class="node">GREEN · v2</text>
+<text x="1230.0" y="538" text-anchor="middle" class="sub">new pods</text>
+<text x="1230.0" y="559" text-anchor="middle" class="sub">0% → 10 / 50 / 100%</text>
+</g>
+<g filter="url(#shadow)"><rect x="110" y="740" width="280" height="112" rx="16" fill="#faf5ff" stroke="#9333ea" stroke-width="2"/>
+<circle cx="144" cy="774" r="19" fill="#9333ea"/><text x="144" y="781" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⚙</text>
+<text x="264.0" y="780" text-anchor="middle" class="node">Bitbucket</text>
+<text x="250.0" y="808" text-anchor="middle" class="sub">release desired state</text>
+</g>
+<g filter="url(#shadow)"><rect x="500" y="740" width="320" height="112" rx="16" fill="#faf5ff" stroke="#9333ea" stroke-width="2"/>
+<circle cx="534" cy="774" r="19" fill="#9333ea"/><text x="534" y="781" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⚙</text>
+<text x="674.0" y="780" text-anchor="middle" class="node">Spinnaker</text>
+<text x="660.0" y="808" text-anchor="middle" class="sub">canary / blue-green</text>
+<text x="660.0" y="829" text-anchor="middle" class="sub">analysis + promotion</text>
+</g>
+<g filter="url(#shadow)"><rect x="930" y="740" width="340" height="112" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<circle cx="964" cy="774" r="19" fill="#0d9488"/><text x="964" y="781" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">◎</text>
+<text x="1114.0" y="780" text-anchor="middle" class="node">Dynatrace / Datadog</text>
+<text x="1100.0" y="808" text-anchor="middle" class="sub">SLO metrics</text>
+<text x="1100.0" y="829" text-anchor="middle" class="sub">errors · latency</text>
+</g>
+<g filter="url(#shadow)"><rect x="1330" y="740" width="290" height="112" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<circle cx="1364" cy="774" r="19" fill="#dc2626"/><text x="1364" y="781" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⛨</text>
+<text x="1489.0" y="780" text-anchor="middle" class="node">Automatic rollback</text>
+<text x="1475.0" y="808" text-anchor="middle" class="sub">traffic back to blue</text>
+<text x="1475.0" y="829" text-anchor="middle" class="sub">on burn / latency breach</text>
+</g>
+<text x="453" y="368" text-anchor="middle" class="alabel" fill="#2563eb">HTTPS</text>
+<text x="985" y="315" text-anchor="middle" class="alabel" fill="#2563eb">100% stable</text>
+<text x="985" y="480" text-anchor="middle" class="alabel" fill="#2563eb">shift weights</text>
+<text x="610" y="600" text-anchor="middle" class="alabel" fill="#9333ea">manage</text>
+<text x="930" y="680" text-anchor="middle" class="alabel" fill="#9333ea">manage green</text>
+<text x="1155" y="665" text-anchor="middle" class="alabel" fill="#0d9488">SLO verdict</text>
+<text x="1300" y="778" text-anchor="middle" class="alabel" fill="#dc2626">breach</text>
+<text x="1510" y="540" text-anchor="middle" class="alabel" fill="#dc2626">restore blue</text>
+<rect x="56" y="988" width="1568" height="62" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="88" y="1027" class="legendtitle">Legend</text>
+<path d="M190,1019 L242,1019" stroke="#2563eb" stroke-width="3.5" marker-end="url(#ah-traffic)"/>
+<text x="254" y="1025" class="legend">User / event traffic</text>
+<path d="M466.0,1019 L518.0,1019" stroke="#9333ea" stroke-width="3.5" marker-end="url(#ah-deploy)"/>
+<text x="530.0" y="1025" class="legend">Deployment</text>
+<path d="M664.0,1019 L716.0,1019" stroke="#0d9488" stroke-width="3.5" stroke-dasharray="9 7" marker-end="url(#ah-telemetry)"/>
+<text x="728.0" y="1025" class="legend">Telemetry / analysis</text>
+<path d="M940.0,1019 L992.0,1019" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="9 7" marker-end="url(#ah-rollback)"/>
+<text x="1004.0" y="1025" class="legend">Rollback / failure</text>
+</svg>

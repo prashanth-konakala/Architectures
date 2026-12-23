@@ -8,7 +8,7 @@ context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
-![Architecture diagram](diagram-v2.svg)
+![Architecture diagram](diagram-v4.svg)
 
 *Visual diagram above. Editable Mermaid source below — keep both in sync when the architecture changes.*
 
@@ -22,9 +22,9 @@ flowchart TB
         ECS --> SQS[SQS queues] --> WORK[Worker service]
     end
     ECS -->|task IAM role| S3[(S3)]
-    CI[CI pipeline] --> ECR[ECR] --> DEPLOY[ECS deployment / CodeDeploy] --> ECS
-    ECS --> CW[CloudWatch Logs, metrics, alarms]
-    ECS --> XRAY[OpenTelemetry / X-Ray traces]
+    CI[Bitbucket + Jenkins/Jules] --> ECR[ECR] --> DEPLOY[Spinnaker deployment] --> ECS
+    ECS --> CW[Dynatrace, Splunk, Datadog]
+    ECS --> XRAY[OpenTelemetry traces]
 ```
 
 ## Context — when this fits

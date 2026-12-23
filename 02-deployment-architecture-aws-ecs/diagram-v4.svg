@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1080" viewBox="0 0 1680 1080" role="img" aria-label="Deployment Architecture on AWS ECS (Fargate)">
+<defs>
+<marker id="ah-traffic" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/></marker>
+<marker id="ah-deploy" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#9333ea"/></marker>
+<marker id="ah-data" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#d97706"/></marker>
+<marker id="ah-telemetry" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#0d9488"/></marker>
+<marker id="ah-rollback" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#dc2626"/></marker>
+<marker id="ah-control" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/></marker>
+<filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.14"/></filter>
+<style>
+.title{font:700 30px Arial,Helvetica,sans-serif;fill:#0f172a}
+.subtitle{font:400 16px Arial,Helvetica,sans-serif;fill:#475569}
+.author{font:700 13px Arial,Helvetica,sans-serif;fill:#64748b;letter-spacing:2px}
+.zone{font:700 15px Arial,Helvetica,sans-serif;fill:#334155;letter-spacing:1.2px}
+.node{font:700 18px Arial,Helvetica,sans-serif;fill:#0f172a}
+.sub{font:400 14px Arial,Helvetica,sans-serif;fill:#475569}
+.alabel{font:700 14px Arial,Helvetica,sans-serif;paint-order:stroke;stroke:#ffffff;stroke-width:6px;stroke-linejoin:round}
+.legend{font:400 15px Arial,Helvetica,sans-serif;fill:#334155}
+.legendtitle{font:700 15px Arial,Helvetica,sans-serif;fill:#0f172a}
+</style></defs>
+<rect width="1680" height="1080" fill="#ffffff"/>
+<text x="56" y="58" class="title">Deployment Architecture on AWS ECS (Fargate)</text>
+<text x="56" y="90" class="subtitle">Serverless containers · private subnets · task IAM · blue/green capable</text>
+<text x="1624" y="52" text-anchor="end" class="author">PRASHANTH KONAKALA</text>
+<text x="1624" y="76" text-anchor="end" class="subtitle">DevOps · SRE · AWS</text>
+<rect x="330" y="130" width="1294" height="800" rx="22" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 8"/>
+<rect x="352" y="146" width="323" height="34" rx="17" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="514" y="169" text-anchor="middle" class="zone">AWS VPC · PRIVATE SUBNETS · 3 AZs</text>
+<path d="M276,356 L380,356" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#ah-traffic)"/>
+<path d="M632,356 L700,356" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#ah-traffic)"/>
+<path d="M980,340 L1100,340" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#ah-traffic)"/>
+<path d="M840,412 L840,560" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#ah-data)"/>
+<path d="M1136,412 L1136,560" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#ah-data)"/>
+<path d="M1352,356 L1450,356 L1450,450" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#ah-data)"/>
+<path d="M1330,506 L1352,506" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#ah-data)"/>
+<path d="M1226,412 L1280,560 L1280,696 L1330,696" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#ah-data)"/>
+<path d="M296,756 L380,756" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M506,812 L506,862 L826,862 L826,882" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M952,826 L1600,826 L1600,370 L1352,370" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah-deploy)"/>
+<path d="M840,712 L1060,800" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ah-telemetry)"/>
+<path d="M1210,712 L1210,770" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ah-telemetry)"/>
+<g filter="url(#shadow)"><rect x="56" y="300" width="220" height="112" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="90" cy="334" r="19" fill="#2563eb"/><text x="90" y="341" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">◉</text>
+<text x="180.0" y="340" text-anchor="middle" class="node">Users</text>
+<text x="166.0" y="368" text-anchor="middle" class="sub">HTTPS traffic</text>
+</g>
+<g filter="url(#shadow)"><rect x="380" y="300" width="252" height="112" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="414" cy="334" r="19" fill="#2563eb"/><text x="414" y="341" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⬢</text>
+<text x="520.0" y="340" text-anchor="middle" class="node">Route 53 + WAF</text>
+<text x="506.0" y="368" text-anchor="middle" class="sub">DNS · protection</text>
+</g>
+<g filter="url(#shadow)"><rect x="700" y="300" width="280" height="112" rx="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<circle cx="734" cy="334" r="19" fill="#2563eb"/><text x="734" y="341" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">▦</text>
+<text x="854.0" y="340" text-anchor="middle" class="node">ALB → ECS Service</text>
+<text x="840.0" y="368" text-anchor="middle" class="sub">Fargate tasks</text>
+<text x="840.0" y="389" text-anchor="middle" class="sub">auto-scaling</text>
+</g>
+<g filter="url(#shadow)"><rect x="1100" y="300" width="252" height="112" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="1134" cy="334" r="19" fill="#2563eb"/><text x="1134" y="341" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">▦</text>
+<text x="1240.0" y="340" text-anchor="middle" class="node">Worker service</text>
+<text x="1226.0" y="368" text-anchor="middle" class="sub">queue consumers</text>
+</g>
+<g filter="url(#shadow)"><rect x="700" y="560" width="252" height="112" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<circle cx="734" cy="594" r="19" fill="#d97706"/><text x="734" y="601" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⛁</text>
+<text x="840.0" y="600" text-anchor="middle" class="node">RDS / Aurora</text>
+<text x="826.0" y="628" text-anchor="middle" class="sub">Multi-AZ</text>
+</g>
+<g filter="url(#shadow)"><rect x="1010" y="560" width="252" height="112" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<circle cx="1044" cy="594" r="19" fill="#d97706"/><text x="1044" y="601" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⛁</text>
+<text x="1150.0" y="600" text-anchor="middle" class="node">ElastiCache Redis</text>
+<text x="1136.0" y="628" text-anchor="middle" class="sub">cache · sessions</text>
+</g>
+<g filter="url(#shadow)"><rect x="1330" y="450" width="240" height="112" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<circle cx="1364" cy="484" r="19" fill="#d97706"/><text x="1364" y="491" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">≋</text>
+<text x="1464.0" y="490" text-anchor="middle" class="node">SQS queues</text>
+<text x="1450.0" y="518" text-anchor="middle" class="sub">async work</text>
+</g>
+<g filter="url(#shadow)"><rect x="1330" y="640" width="240" height="112" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<circle cx="1364" cy="674" r="19" fill="#d97706"/><text x="1364" y="681" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">☁</text>
+<text x="1464.0" y="680" text-anchor="middle" class="node">Amazon S3</text>
+<text x="1450.0" y="708" text-anchor="middle" class="sub">objects · artefacts</text>
+</g>
+<g filter="url(#shadow)"><rect x="56" y="700" width="240" height="112" rx="16" fill="#faf5ff" stroke="#9333ea" stroke-width="2"/>
+<circle cx="90" cy="734" r="19" fill="#9333ea"/><text x="90" y="741" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⚙</text>
+<text x="190.0" y="740" text-anchor="middle" class="node">Bitbucket + CI</text>
+<text x="176.0" y="768" text-anchor="middle" class="sub">Jenkins / Jules</text>
+<text x="176.0" y="789" text-anchor="middle" class="sub">build · test · scan</text>
+</g>
+<g filter="url(#shadow)"><rect x="380" y="700" width="252" height="112" rx="16" fill="#faf5ff" stroke="#9333ea" stroke-width="2"/>
+<circle cx="414" cy="734" r="19" fill="#9333ea"/><text x="414" y="741" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⚙</text>
+<text x="520.0" y="740" text-anchor="middle" class="node">Amazon ECR</text>
+<text x="506.0" y="768" text-anchor="middle" class="sub">image registry</text>
+</g>
+<g filter="url(#shadow)"><rect x="700" y="770" width="252" height="112" rx="16" fill="#faf5ff" stroke="#9333ea" stroke-width="2"/>
+<circle cx="734" cy="804" r="19" fill="#9333ea"/><text x="734" y="811" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">⚙</text>
+<text x="840.0" y="810" text-anchor="middle" class="node">Spinnaker</text>
+<text x="826.0" y="838" text-anchor="middle" class="sub">rolling · blue/green</text>
+</g>
+<g filter="url(#shadow)"><rect x="1060" y="770" width="300" height="112" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<circle cx="1094" cy="804" r="19" fill="#0d9488"/><text x="1094" y="811" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#ffffff">◎</text>
+<text x="1224.0" y="810" text-anchor="middle" class="node">Observability</text>
+<text x="1210.0" y="838" text-anchor="middle" class="sub">Dynatrace · Splunk</text>
+<text x="1210.0" y="859" text-anchor="middle" class="sub">Datadog · OpenTelemetry</text>
+</g>
+<text x="328" y="338" text-anchor="middle" class="alabel" fill="#2563eb">HTTPS</text>
+<text x="1450" y="420" text-anchor="middle" class="alabel" fill="#d97706">enqueue</text>
+<text x="1300" y="488" text-anchor="middle" class="alabel" fill="#d97706">consume</text>
+<text x="1280" y="620" text-anchor="middle" class="alabel" fill="#d97706">task role</text>
+<text x="338" y="738" text-anchor="middle" class="alabel" fill="#9333ea">image digest</text>
+<text x="1600" y="600" text-anchor="middle" class="alabel" fill="#9333ea">deploy</text>
+<text x="1210" y="748" text-anchor="middle" class="alabel" fill="#0d9488">logs · metrics · traces</text>
+<rect x="56" y="988" width="1568" height="62" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="88" y="1027" class="legendtitle">Legend</text>
+<path d="M190,1019 L242,1019" stroke="#2563eb" stroke-width="3.5" marker-end="url(#ah-traffic)"/>
+<text x="254" y="1025" class="legend">User / event traffic</text>
+<path d="M466.0,1019 L518.0,1019" stroke="#d97706" stroke-width="3.5" marker-end="url(#ah-data)"/>
+<text x="530.0" y="1025" class="legend">Data / replication</text>
+<path d="M726.4,1019 L778.4,1019" stroke="#9333ea" stroke-width="3.5" marker-end="url(#ah-deploy)"/>
+<text x="790.4" y="1025" class="legend">Deployment</text>
+<path d="M924.4,1019 L976.4,1019" stroke="#0d9488" stroke-width="3.5" stroke-dasharray="9 7" marker-end="url(#ah-telemetry)"/>
+<text x="988.4" y="1025" class="legend">Telemetry / analysis</text>
+</svg>

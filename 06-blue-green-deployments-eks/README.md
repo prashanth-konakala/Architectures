@@ -8,7 +8,7 @@ context. Examples use placeholder values; review before any production use.
 
 ## Diagram
 
-![Architecture diagram](diagram-v3.svg)
+![Architecture diagram](diagram-v4.svg)
 
 *Visual diagram above. Editable Mermaid source below — keep both in sync when the architecture changes.*
 
